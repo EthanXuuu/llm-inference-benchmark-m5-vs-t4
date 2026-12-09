@@ -1,4 +1,4 @@
-# LLM Inference Benchmark: Prefill/Decode — Apple M5 vs NVIDIA T4 (`llm-inference-benchmark-m5-vs-t4`)
+# LLM Inference Benchmark: Prefill/Decode — Apple M5 vs NVIDIA T4 (`llm-bench-m5-t4`)
 
 ## 1. TL;DR
 
@@ -291,7 +291,7 @@ The code and documentation in this repository are released under the [MIT Licens
 ## Appendix: Repository Layout, Raw Data & Logs
 
 ```text
-llm-inference-benchmark-m5-vs-t4/
+llm-bench-m5-t4/
 ├── prompts/
 │   ├── prompts.jsonl          # Hash-locked 128 / 1024 / 4096 token workloads (QA, summarization, code)
 │   └── prompts.sha256         # SHA-256 lock file verified at runtime
