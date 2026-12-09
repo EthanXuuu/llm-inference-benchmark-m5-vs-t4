@@ -9,7 +9,7 @@
 
 ## 2. Experimental Setup (shared)
 
-Both platforms ran the identical hash-locked model, prompts and request protocol, but they differ in hardware, OS, driver, toolchain and backend build. Platform-specific environment and memory accounting live in [§3](#3-apple-m5-16-gb-unified-memory-metal) and [§4](#4-nvidia-tesla-t4-google-colab-cuda).
+Both platforms ran the identical hash-locked model, prompts and request protocol. Platform-specific environment and memory accounting live in [§3](#3-apple-m5-16-gb-unified-memory-metal) and [§4](#4-nvidia-tesla-t4-google-colab-cuda).
 
 | Component | Locked Value |
 |---|---|
@@ -24,7 +24,7 @@ Both platforms ran the identical hash-locked model, prompts and request protocol
 | Decode Config | `n_predict=256`, `temperature=0`, `seed=42`, `cache_prompt=false` |
 | Protocol | 1 warmup + 3 measured runs per prompt (15 s cooldown between runs) |
 
-The three prompts are fixed-length synthetic performance payloads (a QA-style question, a summarization-style document, and a code-review-style snippet), truncated or padded to exactly 128 / 1024 / 4096 tokens with `llama-tokenize`; they are not writing-quality samples, and the generated output is not a writing or code-review sample.
+The three prompts are fixed-length synthetic payloads (QA, summarization, and code review) padded or truncated to exactly 128, 1,024, and 4,096 tokens with `llama-tokenize`.
 
 ### 2.1 Measurement Methodology & Formulas
 
@@ -41,14 +41,12 @@ The three prompts are fixed-length synthetic performance payloads (a QA-style qu
 
 ### 2.2 Validity Gates
 
-- Prompt caching is disabled at three layers: server `--cache-ram 0`, server `-sps 0.0`, and per-request `"cache_prompt": false`, then verified via `timings.cache_n == 0`.
-- Swap is read before and after every individual request — via `/usr/sbin/sysctl vm.swapusage` on macOS and `/proc/meminfo` (falling back to `/proc/swaps`) on Linux; `--swap-source none` is an explicit, documented mode that skips the swap gate on platforms where it cannot be read. On CUDA, device VRAM is sampled with `nvidia-smi` before and after each request when available. Any run with non-zero swap, cache hits, early EOS, or unverified/self-asserted GPU offload is flagged `valid=false` with explicit `invalid_reasons`.
-- Full GPU offload is **verified from captured evidence, not asserted**. `bench.py --server-log <llama-server.log>` reads **every** `offloaded X/Y layers to GPU` line (whole log) and requires `Y > 0` with `X == Y`; a second distinct X/Y pair is `gpu_offload_conflicting`, a partial line is `gpu_offload_partial:X/Y`, and a non-positive line (e.g. `0/0`) is `gpu_offload_nonpositive:X/Y`.
-- **Device identity comes from the `llama-server` startup log.** The gate needs a line before the first request naming the backend device and reporting positive memory, such as `- CUDA0 : Tesla T4 (14912 MiB, …)`, `using device CUDA0 (…)`, or the `MTL0` equivalent. A memory breakdown row qualifies if it names the device and shows a positive model allocation. An absent or zero-memory device yields `cuda_device_missing` or `metal_device_missing`. `metal_alloc_mib: 0` also fails the Metal gate. `nvidia-smi` and `device_vram_*` samples provide telemetry. Each new raw run records the device accepted by the GPU gate under `gpu_offload.device`, with its ID, name, memory, log line and source.
-- **A marked excerpt can supply device identity when the full log is unavailable.** For `--server-metadata`, preserve the startup lines in `sanitized_startup_evidence` or `startup_evidence` and set `"startup_evidence_source": "llama-server-log"`. The macOS launcher builds its excerpt from the same readiness snapshot that it passes as `--server-log`. The excerpt preserves the first request marker if present and all captured offload counts. With both inputs, a startup device line in the excerpt must match a startup line in the full log, after trimming whitespace and redacting user paths. A mismatch yields `gpu_device_conflicting`. Offload counts supplied in `runtime_observed` must also agree with the captured counts.
-- A bare `--gpu-offload-verified` with no evidence, partial or conflicting offload, a missing device, or an unstarted (post-request-only) device line marks every run `valid=false` (`gpu_offload_verified_without_evidence`, `gpu_offload_partial:X/Y`, `cuda_device_missing`, …).
-- Every run must contain at least one token-bearing SSE event and a computed TTFT. A stream carrying only the final stats frame yields `sse_token_count=0`, `ttft_ms=null`, and the reason `no_first_token_event`. In the summary CSV, `valid_runs` counts valid measured runs with TTFT, including one-token runs and older valid rows with TTFT that omit the event count. Each metric uses the available values from those runs. The per-run CSV preserves the validity flags recorded in the input.
-- Exact fixed-length decode is verified against the requested token count (256 by default) and `stop_type == "limit"`.
+- **No prompt cache reuse:** disabled at server and request levels (`--cache-ram 0`, `-sps 0.0`, `"cache_prompt": false`) and checked via `timings.cache_n == 0`.
+- **Zero swap:** sampled before and after each request via `sysctl vm.swapusage` on macOS and `/proc/meminfo` (`/proc/swaps` fallback) on Linux (`--swap-source none` explicitly disables this check).
+- **Log-verified full GPU offload:** `bench.py --server-log` requires a pre-request backend device line (`MTL0` or `CUDA0`) with positive memory and every `offloaded X/Y layers to GPU` line showing `X == Y > 0`.
+- **Complete fixed-length stream:** each run must emit at least one token-bearing SSE frame (yielding TTFT) and finish at `256/256` tokens with `stop_type == "limit"`. Edge-case failure codes are covered in `scripts/test_gates.py`.
+
+A run that fails any gate is kept in the raw log and marked `valid=false` with explicit `invalid_reasons`.
 
 ---
 
@@ -109,7 +107,7 @@ The identical locked artifacts (model SHA-256, prompts, `llama.cpp` commit `d264
 | OS / Toolchain | Linux x86_64, CUDA `13.0.88`, GCC `13.3.0`, NVIDIA driver `580.82.07` |
 | Build Flags | `-DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_CURL=OFF` |
 | Binary Evidence | `cuobjdump` found 153 `sm_75` images |
-| Model Offload | `49/49` layers on `CUDA0`, Flash Attention enabled |
+| Model Offload | `49/49` layers on `CUDA0`; `-fa auto` resolved to Flash Attention enabled (`server-full.log`) |
 
 The downloaded GGUF was `7,121,861,440` bytes and matched the same SHA-256 as the shared artifacts in [§2](#2-experimental-setup-shared).
 
@@ -137,7 +135,7 @@ Full detail, raw runs and logs: [`results/colab-t4/`](results/colab-t4/).
 
 ## 5. Cross-Platform Comparison
 
-Both columns use the same locked model, prompts and request protocol, but the machines differ in hardware, OS, driver, toolchain and backend build.
+Both columns use the same locked model, prompts and request protocol.
 
 | Component | Apple M5 | NVIDIA Tesla T4 |
 |---|---|---|
@@ -146,7 +144,7 @@ Both columns use the same locked model, prompts and request protocol, but the ma
 | Backend + Build Flags | `llama.cpp` Metal — `-DGGML_METAL=ON`, `-DCMAKE_BUILD_TYPE=Release` | `llama.cpp` CUDA — `-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75`, `-DCMAKE_BUILD_TYPE=Release` |
 | OS / Driver / Toolchain | macOS Darwin arm64 (exact Apple Clang version not in committed build record) | Linux x86_64, CUDA `13.0.88`, GCC `13.3.0`, driver `580.82.07` |
 | Host CPU | Apple M5 SoC (unified CPU/GPU memory) | 2 vCPU Colab VM |
-| Model Offload | `49/49` layers on `MTL0` (`-ngl 99`) | `49/49` layers on `CUDA0` (`-ngl 99`), Flash Attention enabled |
+| Model Offload | `49/49` layers on `MTL0` (`-ngl 99`); `-fa auto` (`flash_attn = auto` logged; resolved state not captured in the committed startup excerpt) | `49/49` layers on `CUDA0` (`-ngl 99`); `-fa auto` (`flash_attn = auto` logged, then resolved to `Flash Attention enabled`) |
 
 | Prompt (Input Tokens) | M5 TTFT | M5 gen tok/s | T4 TTFT | T4 gen tok/s | T4 Valid Runs |
 |---|---:|---:|---:|---:|---:|
@@ -154,7 +152,7 @@ Both columns use the same locked model, prompts and request protocol, but the ma
 | `summary_1024` (1024) | 3.50 s | 15.4 | **1.91 s** | **18.9** | 3/3 |
 | `code_4096` (4096) | 16.47 s | 13.6 | **6.64 s** | **18.2** | 3/3 |
 
-Reading the table: the T4 measured lower TTFT and higher decode throughput on every prompt in this suite — M5 TTFT is **1.5–2.5×** the T4, and T4 decode throughput is **22–38%** higher per tier. The two systems differ in hardware, OS, driver, toolchain and backend build, and the three prompts differ in content as well as length, so these are descriptive ratios for these two configurations rather than a measurement of Metal-versus-CUDA in isolation. The T4 ran the full model with **49/49 layers offloaded**, Flash Attention enabled, and a maximum request-boundary VRAM of **7,671 MiB of 15,360 MiB**. The M5 numbers are the v1 Metal baseline from [§3](#3-apple-m5-16-gb-unified-memory-metal); both sides report the **median of 3 measured runs** (identical model, prompts and commit).
+Reading the table: the T4 measured lower TTFT and higher decode throughput on every prompt in this suite — M5 TTFT is **1.5–2.5×** the T4, and T4 decode throughput is **22–38%** higher per tier. The T4 ran the full model with **49/49 layers offloaded**, Flash Attention enabled, and a maximum request-boundary VRAM of **7,671 MiB of 15,360 MiB**. The M5 numbers are the Metal baseline from [§3](#3-apple-m5-16-gb-unified-memory-metal); both sides report the **median of 3 measured runs** (identical model, prompts and commit).
 
 ### 5.1 Three Prompt Sizes: Longer Prefill, Roughly Stable Decode
 
@@ -162,7 +160,7 @@ The three cohorts are distinct prompts of different length *and* content (a 128-
 
 ### 5.2 What the Numbers Do and Don't Imply
 
-These are single-concurrent-request results (one slot, `-np 1`; the `n_batch=2048` / `n_ubatch=512` values are decode micro-batch sizes, not concurrency) on two specific machines and toolchains, each measured 3 times. Because hardware, OS, driver, toolchain and backend build all differ between the two columns — while both platforms run the same three hash-locked prompts, whose content differs across the size groups (a QA question, a summarization document and a code review) — the comparison cannot attribute the gap to Metal versus CUDA or to any single factor. The roofline discussion in §5.1 is a hypothesis with no counter evidence collected, not a counter-verified finding. The numbers do not establish throughput under concurrent requests; they do support the narrower, descriptive claim that, for this model and these three prompts, the T4 configuration measured lower prefill latency and higher decode throughput than the M5 configuration.
+These measurements reflect single-request execution (`-np 1`, `n=3`) on two complete host-and-backend stacks rather than an isolated Metal-versus-CUDA microbenchmark or a concurrent-serving test. They support a narrow descriptive conclusion: for this `Q4_K_M` model and three-prompt suite, the Colab T4 configuration delivered lower TTFT and higher single-stream decode throughput than the 16 GB M5 configuration.
 
 ---
 
@@ -217,7 +215,7 @@ All four `diff`s should be empty: `summarize.py` reproduces the committed CSVs b
    sysctl vm.swapusage
    RESULTS_DIR="results/rerun-$(date -u +%Y%m%dT%H%M%SZ)-$(printf '%04x' "$RANDOM")" ./scripts/run_local.sh
    ```
-   *(If `RESULTS_DIR` is left unset, `run_local.sh` creates a unique `results/rerun-<UTC timestamp>-<random>/` itself. Every run must use a directory that does not yet exist: creation is exclusive (`mkdir`, never `mkdir -p` over existing output) and the runner refuses any tracked results path, so the committed reference CSVs and raw runs are never overwritten — they are only regenerated into a separate directory from raw logs (§6A). The GPU-offload gate reads the captured `server.log` via `--server-log`; the deprecated `--gpu-offload-verified` flag is no longer passed. If macOS has residual swap from prior sessions, reboot and run before opening heavy apps so `vm.swapusage` reports `used = 0.00M`. Set `ALLOW_NONZERO_SWAP=1` only for diagnostic runs; those runs are automatically marked `valid=false`.)*
+   *(If `RESULTS_DIR` is left unset, `run_local.sh` creates a unique `results/rerun-<UTC timestamp>-<random>/` itself. Every run must use a directory that does not yet exist: creation is exclusive (`mkdir`, never `mkdir -p` over existing output) and the runner refuses any tracked results path, so the committed reference CSVs and raw runs are never overwritten — they are only regenerated into a separate directory from raw logs (§6A). The GPU-offload gate reads the captured `server.log` via `--server-log`. If macOS has residual swap from prior sessions, reboot and run before opening heavy apps so `vm.swapusage` reports `used = 0.00M`. Set `ALLOW_NONZERO_SWAP=1` only for diagnostic runs; those runs are automatically marked `valid=false`.)*
 
 ### C. Rerun on NVIDIA T4 (Google Colab, CUDA)
 
@@ -250,7 +248,7 @@ Same model, prompts and `llama.cpp` commit as [§2](#2-experimental-setup-shared
      --host 127.0.0.1 --port 18080 --no-webui --no-warmup \
      2>&1 | tee server.log
    ```
-   *(Leave the server running in this shell. The next step reads the `offloaded X/Y layers to GPU` line and a `CUDA0` device line from before the first request. You can also supply a matching metadata JSON via `--server-metadata`. To use metadata on its own, follow the marked excerpt format in §2.2.)*
+   *(Leave the server running in this shell. The next step reads the `offloaded X/Y layers to GPU` line and a `CUDA0` device line from before the first request. You can also supply a matching metadata JSON via `--server-metadata`; see `python3 scripts/bench.py --help` for the marked startup-excerpt format.)*
 
 4. **Run the harness against it** (second shell; `bench.py` connects to the running server). Write to a fresh, exclusive directory so the tracked reference run in `results/colab-t4/` is never overwritten, and pass the captured server log as offload evidence:
    ```bash
@@ -269,7 +267,7 @@ Same model, prompts and `llama.cpp` commit as [§2](#2-experimental-setup-shared
      --results-csv "$OUT/results.csv" --summary-csv "$OUT/summary.csv"
    ```
 
-   The GPU-offload gate is satisfied only when `server.log` shows every `offloaded X/Y` line agreeing on `Y > 0` with `X == Y` **and** a `CUDA0` device line from startup (before the first request) that reports non-zero memory; a missing/incomplete log, a partial or conflicting offload line, an absent/zero-memory CUDA device, or a device line that appears only after requests began marks every run `valid=false` instead of silently passing. `nvidia-smi` listings (`nvidia_smi_gpu_csv`) are telemetry and do not satisfy the device check. There is no self-asserted override. On Linux, `bench.py` reads swap from `/proc/meminfo` (falling back to `/proc/swaps`) and records it in the same total/used/free MB shape as macOS, so the swap gate is enforceable; `--swap-source none` is an explicit, documented mode that disables that gate. When `nvidia-smi` is present, device VRAM is sampled before and after every request and stored as `cuda_vram`. The `--cooldown-sec 15` matches the protocol in [§2](#2-experimental-setup-shared) (the default is also 15 s on both platforms).
+   The same validity gates as [§2.2](#22-validity-gates) apply, with `CUDA0` as the required device and swap read from `/proc/meminfo`. When `nvidia-smi` is present, device VRAM is sampled before and after every request and stored as `cuda_vram` (telemetry only; it does not satisfy the device check). The `--cooldown-sec 15` matches the protocol in [§2](#2-experimental-setup-shared) (the default is also 15 s on both platforms).
 
    The reference run used one Colab T4 (2 vCPU, 15,360 MiB VRAM); the exact build log, server logs and per-request data are in [`results/colab-t4/`](results/colab-t4/).
 
@@ -277,8 +275,8 @@ Same model, prompts and `llama.cpp` commit as [§2](#2-experimental-setup-shared
 
 ## 7. Scope & Limitations
 
-- **Single concurrent request, single slot (`-np 1`) only:** Results characterize single-user latency and decode speed on `llama.cpp` Metal (M5) and `llama.cpp` CUDA (T4) and do **not** extrapolate to multi-user serving throughput, continuous batching, or PagedAttention engines (vLLM / TensorRT-LLM). Here `n_batch=2048` / `n_ubatch=512` are the prompt/decode micro-batch sizes; they are not a concurrency setting.
-- **Deferred to `v1.1`:** `Q8_0` / larger models, multi-slot concurrency, perplexity evaluation, and standalone `llama-bench` microbenchmarks.
+- **Single concurrent request, single slot (`-np 1`) only:** Results characterize single-user latency and decode speed on `llama.cpp` Metal (M5) and `llama.cpp` CUDA (T4) and do **not** extrapolate to multi-user serving throughput, continuous batching, or PagedAttention engines (vLLM / TensorRT-LLM). Here `n_batch=2048` and `n_ubatch=512` set `llama.cpp`'s logical and physical batch sizes for prompt evaluation, not request concurrency.
+- **Not covered here:** `Q8_0` / larger models, multi-slot concurrency, perplexity evaluation, and standalone `llama-bench` microbenchmarks.
 
 ---
 
