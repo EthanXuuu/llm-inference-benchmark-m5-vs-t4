@@ -1,0 +1,20 @@
+{
+  "cuda-binary.txt": "2cc54c6d9119bde2fb1baabd688b0b69973ba165a2f63bbd712610357e1c2b19",
+  "prepare.log": "07eec0c3fa56f7eef26a0ba69054849454573dc2ebce98e7e88f6bc38e491a9f",
+  "prepare.pid": "3b010f2a9bebebc9fa4151e3c11d15b870f7ed0bb050a74b5175e94c8868e718",
+  "prepare.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+  "model-fetch.log": "a7a027833c7ebd23c7585939d88c7a740e2a77e97713bab35d7bc55cc6dbce9f",
+  "model.sha256": "e44d9396371c2883f88927333a684b0d76e2174daf732d961b7a06b083668700",
+  "model-size.txt": "ae5a9de296b4496d54af73f2ab7d7403c27e2226856fa2c54bbf46f5b7cc8841",
+  "llama-commit.txt": "e0b3b9dc51799236b649ad72866e1a9ab0b3c01338a7955be3878eb24ed914eb",
+  "benchmark.log": "3aa78ff8ff26c4a0d56512e388c49da32b2e5ee91e1184d14044f70caaf6d533",
+  "benchmark.pid": "af1ace9b27d58381057256e42df06a86574bf11ae3680e7498383324ec72aeab",
+  "benchmark.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+  "smoke.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+  "smoke.json": "592f464492952fdc371faafb03e0a21e9bdc6ad38e34bf482ca7f250531a816c",
+  "smoke_metadata.json": "53697f4d9550782df4bdc0d1fe99be84113b3215b110f7ece51d14d78ad57239",
+  "server-smoke.log": "9b0d15ce5bdd75598ebeb761500d9987620f4fd05258acc3e5354d36f330cdf5",
+  "server-full.log": "76c082fba11a74572036ae281ddc89d05a9a3f6f8998f35c5c8853b100e627f3",
+  "server_metadata.json": "1be90c07cf2e1bb48cb9fa5fbccd24d70ee83163cf2e29e9f0ea327c84dd73e8",
+  "raw_runs.jsonl": "2f5107738b0406205765d610dd8604e6a883714c901e48a975a940fe81755562"
+}

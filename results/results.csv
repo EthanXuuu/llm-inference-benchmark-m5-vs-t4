@@ -1,0 +1,13 @@
+project,hw,backend,model,quant,prompt_id,category,prompt_len,prompt_tokens_actual,run_id,is_warmup,ttft_ms,server_prompt_ms,gen_tps,gen_tps_client,peak_mem_gb,peak_rss_gb,metal_alloc_gb,lifetime_max_mem_gb,gen_tokens,stop_reason,tokens_cached,swap_before_mb,swap_after_mb,swap_mb,valid,invalid_reasons
+pd-bench,Apple M5 16GB,llama.cpp Metal,gemma-4-12b-it,Q4_K_M,qa_128,qa,128,128,warmup_1,true,500.304,493.019,15.524,15.524,0.8438,7.3984,7.338,0.8438,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Apple M5 16GB,llama.cpp Metal,gemma-4-12b-it,Q4_K_M,qa_128,qa,128,128,1,false,514.856,506.374,15.583,15.583,0.8441,7.3765,7.338,0.8442,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Apple M5 16GB,llama.cpp Metal,gemma-4-12b-it,Q4_K_M,qa_128,qa,128,128,2,false,515.573,507.727,15.659,15.659,0.8442,7.3762,7.338,0.8442,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Apple M5 16GB,llama.cpp Metal,gemma-4-12b-it,Q4_K_M,qa_128,qa,128,128,3,false,506.398,502.825,15.640,15.640,0.8442,7.3763,7.338,0.8442,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Apple M5 16GB,llama.cpp Metal,gemma-4-12b-it,Q4_K_M,summary_1024,summarization,1024,1024,warmup_1,true,3458.418,3436.792,15.519,15.518,1.2883,7.7864,7.338,1.2904,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Apple M5 16GB,llama.cpp Metal,gemma-4-12b-it,Q4_K_M,summary_1024,summarization,1024,1024,1,false,3501.236,3474.363,15.424,15.424,1.2884,7.7856,7.338,1.2904,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Apple M5 16GB,llama.cpp Metal,gemma-4-12b-it,Q4_K_M,summary_1024,summarization,1024,1024,2,false,3446.986,3433.284,15.760,15.760,1.2884,7.7854,7.338,1.2904,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Apple M5 16GB,llama.cpp Metal,gemma-4-12b-it,Q4_K_M,summary_1024,summarization,1024,1024,3,false,3817.647,3809.553,14.867,14.867,1.2884,7.7855,7.338,1.2904,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Apple M5 16GB,llama.cpp Metal,gemma-4-12b-it,Q4_K_M,code_4096,code,4096,4096,warmup_1,true,15317.958,15305.585,14.706,14.705,1.4564,7.9508,7.338,1.4564,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Apple M5 16GB,llama.cpp Metal,gemma-4-12b-it,Q4_K_M,code_4096,code,4096,4096,1,false,16287.722,16276.201,13.860,13.860,1.4565,7.9547,7.338,1.4575,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Apple M5 16GB,llama.cpp Metal,gemma-4-12b-it,Q4_K_M,code_4096,code,4096,4096,2,false,16465.594,16454.987,13.569,13.569,1.4565,7.9537,7.338,1.4576,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Apple M5 16GB,llama.cpp Metal,gemma-4-12b-it,Q4_K_M,code_4096,code,4096,4096,3,false,16576.570,16566.660,13.515,13.515,1.4565,7.9537,7.338,1.4576,256,limit,0,0.00,0.00,0.00,true,

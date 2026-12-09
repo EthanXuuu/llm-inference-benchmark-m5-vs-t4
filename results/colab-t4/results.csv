@@ -1,0 +1,13 @@
+project,hw,backend,model,quant,prompt_id,category,prompt_len,prompt_tokens_actual,run_id,is_warmup,ttft_ms,server_prompt_ms,gen_tps,gen_tps_client,peak_mem_gb,peak_rss_gb,metal_alloc_gb,lifetime_max_mem_gb,gen_tokens,stop_reason,tokens_cached,swap_before_mb,swap_after_mb,swap_mb,valid,invalid_reasons
+pd-bench,Tesla T4,llama.cpp CUDA,gemma-4-12b-it,Q4_K_M,qa_128,qa,128,128,warmup_1,true,396.470,393.893,23.351,23.351,,,,,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Tesla T4,llama.cpp CUDA,gemma-4-12b-it,Q4_K_M,qa_128,qa,128,128,1,false,343.713,339.601,22.285,22.289,,,,,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Tesla T4,llama.cpp CUDA,gemma-4-12b-it,Q4_K_M,qa_128,qa,128,128,2,false,375.864,373.747,21.565,21.565,,,,,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Tesla T4,llama.cpp CUDA,gemma-4-12b-it,Q4_K_M,qa_128,qa,128,128,3,false,349.579,347.529,20.377,20.377,,,,,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Tesla T4,llama.cpp CUDA,gemma-4-12b-it,Q4_K_M,summary_1024,summarization,1024,1024,warmup_1,true,1943.148,1935.931,19.343,19.342,,,,,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Tesla T4,llama.cpp CUDA,gemma-4-12b-it,Q4_K_M,summary_1024,summarization,1024,1024,1,false,1909.060,1901.942,18.001,18.001,,,,,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Tesla T4,llama.cpp CUDA,gemma-4-12b-it,Q4_K_M,summary_1024,summarization,1024,1024,2,false,1920.202,1911.343,18.895,18.897,,,,,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Tesla T4,llama.cpp CUDA,gemma-4-12b-it,Q4_K_M,summary_1024,summarization,1024,1024,3,false,1861.382,1854.013,18.898,18.898,,,,,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Tesla T4,llama.cpp CUDA,gemma-4-12b-it,Q4_K_M,code_4096,code,4096,4096,warmup_1,true,6650.363,6640.627,17.777,17.776,,,,,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Tesla T4,llama.cpp CUDA,gemma-4-12b-it,Q4_K_M,code_4096,code,4096,4096,1,false,6602.087,6592.328,18.524,18.523,,,,,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Tesla T4,llama.cpp CUDA,gemma-4-12b-it,Q4_K_M,code_4096,code,4096,4096,2,false,6768.771,6757.409,18.120,18.120,,,,,256,limit,0,0.00,0.00,0.00,true,
+pd-bench,Tesla T4,llama.cpp CUDA,gemma-4-12b-it,Q4_K_M,code_4096,code,4096,4096,3,false,6636.301,6627.027,18.182,18.180,,,,,256,limit,0,0.00,0.00,0.00,true,

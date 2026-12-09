@@ -1,0 +1,17 @@
+smoke: Tesla T4, PID 29588, 49/49 layers, server healthy
+SMOKE_OK 128→16 tokens, TTFT 429.434 ms
+full: Tesla T4, PID 29851, 49/49 layers, server healthy
+[pd-bench] Starting benchmark: 3 prompts x (1 warmup + 3 measured), prompts_sha256=882d38db5630...
+  [qa_128 | run=warmup_1] prompt_n=128 gen_n=256 stop=limit cache=0 TTFT=396.47ms gen_tps(srv)=23.351015393721926 mem=n/a swap=0.0MB -> VALID
+  [qa_128 | run=1] prompt_n=128 gen_n=256 stop=limit cache=0 TTFT=343.713ms gen_tps(srv)=22.285472179340893 mem=n/a swap=0.0MB -> VALID
+  [qa_128 | run=2] prompt_n=128 gen_n=256 stop=limit cache=0 TTFT=375.864ms gen_tps(srv)=21.564961656229652 mem=n/a swap=0.0MB -> VALID
+  [qa_128 | run=3] prompt_n=128 gen_n=256 stop=limit cache=0 TTFT=349.579ms gen_tps(srv)=20.37710102894771 mem=n/a swap=0.0MB -> VALID
+  [summary_1024 | run=warmup_1] prompt_n=1024 gen_n=256 stop=limit cache=0 TTFT=1943.148ms gen_tps(srv)=19.3426898854799 mem=n/a swap=0.0MB -> VALID
+  [summary_1024 | run=1] prompt_n=1024 gen_n=256 stop=limit cache=0 TTFT=1909.06ms gen_tps(srv)=18.00098814836118 mem=n/a swap=0.0MB -> VALID
+  [summary_1024 | run=2] prompt_n=1024 gen_n=256 stop=limit cache=0 TTFT=1920.202ms gen_tps(srv)=18.895341298028438 mem=n/a swap=0.0MB -> VALID
+  [summary_1024 | run=3] prompt_n=1024 gen_n=256 stop=limit cache=0 TTFT=1861.382ms gen_tps(srv)=18.89822461184714 mem=n/a swap=0.0MB -> VALID
+  [code_4096 | run=warmup_1] prompt_n=4096 gen_n=256 stop=limit cache=0 TTFT=6650.363ms gen_tps(srv)=17.77651367013901 mem=n/a swap=0.0MB -> VALID
+  [code_4096 | run=1] prompt_n=4096 gen_n=256 stop=limit cache=0 TTFT=6602.087ms gen_tps(srv)=18.52352000344029 mem=n/a swap=0.0MB -> VALID
+  [code_4096 | run=2] prompt_n=4096 gen_n=256 stop=limit cache=0 TTFT=6768.771ms gen_tps(srv)=18.119724051524823 mem=n/a swap=0.0MB -> VALID
+  [code_4096 | run=3] prompt_n=4096 gen_n=256 stop=limit cache=0 TTFT=6636.301ms gen_tps(srv)=18.181859666275173 mem=n/a swap=0.0MB -> VALID
+[pd-bench] Raw results written to /content/pd-bench-results/raw_runs.jsonl

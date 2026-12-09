@@ -1,0 +1,46 @@
+{
+  "project": "pd-bench",
+  "llama_cpp_commit": "d2640767401fd480bd939b18209b460b57a648a4",
+  "model_repo": "unsloth/gemma-4-12b-it-GGUF",
+  "model_revision": "fc034cfff751157913579611efad8462ac1be606",
+  "model_sha256": "0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42",
+  "cli_flags": {
+    "c": 8192,
+    "ngl": 99,
+    "np": 1,
+    "cache_ram_mib": 0,
+    "slot_prompt_similarity": 0.0,
+    "cache_prompt": false,
+    "no_warmup": true
+  },
+  "runtime_observed": {
+    "offloaded_layers": 49,
+    "total_layers": 49,
+    "gpu_offload_full": true,
+    "n_batch": 2048,
+    "n_ubatch": 512,
+    "flash_attn": "auto",
+    "kv_type_k": "f16 (default)",
+    "kv_type_v": "f16 (default)",
+    "metal_alloc_mib": 7514,
+    "metal_model_mib": 6776,
+    "metal_kv_mib": 608,
+    "metal_compute_mib": 129
+  },
+  "sanitized_startup_evidence": [
+    "0.00.279.104 I common_memory_breakdown_print: | memory breakdown [MiB] | total    free    self   model   context   compute    unaccounted |",
+    "0.00.279.107 I common_memory_breakdown_print: |   - MTL0 (Apple M5)    | 12124 = 12123 + (7514 =  6776 +     608 +     129) +       -7513 |",
+    "0.00.279.107 I common_memory_breakdown_print: |   - Host               |                   619 =   540 +       0 +      79                |",
+    "0.00.337.242 I llama_prepare_model_devices: using device MTL0 (Apple M5) (unknown id) - 12123 MiB free",
+    "0.00.730.020 I load_tensors: offloaded 49/49 layers to GPU",
+    "0.00.732.941 I llama_context: n_ctx                 = 8192",
+    "0.00.732.941 I llama_context: n_batch               = 2048",
+    "0.00.732.942 I llama_context: n_ubatch              = 512",
+    "0.00.732.942 I llama_context: flash_attn            = auto",
+    "0.00.745.526 I llama_kv_cache:       MTL0 KV buffer size =   128.00 MiB",
+    "0.00.842.088 I llama_kv_cache:       MTL0 KV buffer size =   480.00 MiB",
+    "0.00.867.356 I sched_reserve:       MTL0 compute buffer size =   129.52 MiB",
+    "0.00.867.359 I sched_reserve:        CPU compute buffer size =    39.53 MiB",
+    "0.00.966.851 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 8192, kv_unified = 'false'"
+  ]
+}

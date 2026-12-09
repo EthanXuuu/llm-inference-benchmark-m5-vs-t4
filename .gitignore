@@ -1,0 +1,16 @@
+# Local build artifacts and downloaded model weights (never commit)
+.local/
+models/
+*.gguf
+*.bin
+*.command
+
+# OS / Python
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+*.tmp
+*.log
+# Keep the curated Colab T4 run logs (build/server/benchmark evidence)
+!results/colab-t4/*.log

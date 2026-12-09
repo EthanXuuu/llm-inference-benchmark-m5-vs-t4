@@ -1,0 +1,6 @@
+cuobjdump exit=0, sm_75 images=153
+ELF file    1: libggml-cuda.1.sm_75.cubin
+ELF file    2: libggml-cuda.2.sm_75.cubin
+ELF file    3: libggml-cuda.3.sm_75.cubin
+ELF file    4: libggml-cuda.4.sm_75.cubin
+ELF file    5: libggml-cuda.5.sm_75.cubin
