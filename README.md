@@ -1,4 +1,8 @@
-# LLM Inference Benchmark: Prefill/Decode — Apple M5 vs NVIDIA T4 (`llm-bench-m5-t4`)
+# llm-inference-bench
+
+Reproducible single-request LLM inference benchmarks on `llama.cpp`: hash-locked model and prompts, a pinned engine commit, raw per-run logs and scripted validity gates.
+
+The repository currently contains one suite: **Gemma 4 12B `Q4_K_M` on `llama.cpp`, Apple M5 (16 GB, Metal) vs NVIDIA Tesla T4 (Google Colab, CUDA)**, measuring prefill latency (TTFT) and decode throughput at 128, 1,024 and 4,096 input tokens.
 
 ## 1. TL;DR
 
@@ -289,7 +293,7 @@ The code and documentation in this repository are released under the [MIT Licens
 ## Appendix: Repository Layout, Raw Data & Logs
 
 ```text
-llm-bench-m5-t4/
+llm-inference-bench/
 ├── prompts/
 │   ├── prompts.jsonl          # Hash-locked 128 / 1024 / 4096 token workloads (QA, summarization, code)
 │   └── prompts.sha256         # SHA-256 lock file verified at runtime
